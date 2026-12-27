@@ -14,14 +14,20 @@ struct PTable {
     size: String,
 }
 
-pub fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf) {
+pub fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf, project_home: PathBuf) {
     let start = Instant::now();
-    s.scan(home_dir);
+
+    show_system_scanner_type(s);
+    show_scanner_types(s);
+    // scanner types
+
+    s.scan_system_cache(home_dir);
+    s.scan_project_cache(project_home);
     // s.scan_with_thread(home_dir);
 
     let elapsed = start.elapsed();
     let mut data: Vec<PTable> = vec![];
-    s.projects.sort_by(|a,b| a.size.cmp(&b.size));
+    s.projects.sort_by(|a, b| a.size.cmp(&b.size));
 
     let mut i = 1;
     for p in &s.projects {
@@ -32,7 +38,7 @@ pub fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf) {
         data.push(PTable {
             index: i.to_string(),
             name: p.name(),
-            path: p.path_name(),
+            path: format!("{}/{}", p.parent_name(), p.path_name()),
             project_type: p.p_type.as_string().to_string(),
             size: p.size_label(),
         });
@@ -51,4 +57,31 @@ pub fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf) {
     println!("Found projects: {}", s.projects.len());
     println!("Projects Total Size: {}", file_size_label(total));
     println!("Scan time: {:.2?}", elapsed);
+}
+
+fn show_system_scanner_type(s: &ProjectScanner) {
+    if s.system_scanners.is_empty() {
+        return;
+    }
+    let val = s
+        .system_scanners
+        .iter()
+        .map(|e| format!("[{}]", e.project_type()))
+        .collect::<Vec<String>>()
+        .join(",");
+    println!("\nSystem Will Scanning! {}", val);
+}
+
+fn show_scanner_types(s: &ProjectScanner) {
+    if s.project_scanners.is_empty() {
+        return;
+    }
+    let val = s
+        .project_scanners
+        .iter()
+        .map(|e| format!("[{}]", e.project_type().as_string()))
+        .collect::<Vec<String>>()
+        .join(",");
+
+    println!("Projects Will Scanning! {}", val);
 }

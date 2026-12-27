@@ -8,6 +8,7 @@ use crate::project_cache_cleaner::project_type::ProjectType;
 pub struct ProjectInfo {
     pub p_type: ProjectType,
     pub home_dir: PathBuf,
+    #[warn(dead_code)]
     pub cache_folders: Vec<PathBuf>,
     pub size: u64,
 }
@@ -23,6 +24,15 @@ impl ProjectInfo {
             .to_string_lossy()
             .to_string()
     }
+    pub fn parent_name(&self) -> String {
+        self.home_dir
+            .parent()
+            .unwrap()
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .to_string()
+    }
     pub fn size_label(&self) -> String {
         file_size_label(self.size)
     }
@@ -33,4 +43,7 @@ impl ProjectInfo {
             .to_string_lossy()
             .to_string()
     }
+    // pub fn cache_len(&self) -> usize {
+    //     self.cache_folders.len()
+    // }
 }

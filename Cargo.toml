@@ -6,4 +6,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+home = "0.5.12"
+rayon = "1.12.0"
 tabled = "0.22.0"

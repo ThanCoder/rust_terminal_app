@@ -1,15 +1,19 @@
-use crate::project_cache_cleaner::{info_table::show_info_table, project_scanner::ProjectScanner};
+use crate::project_cache_cleaner::project_scanner::ProjectScanner;
+
 mod project_cache_cleaner;
 
 //Scan time: 1.59s
 fn main() {
-    let home_dir = "/home/thancoder/projects/dart_plugins";
+    let home_dir = match home::home_dir() {
+        Some(home) => home,
+        None => panic!("Home Path Get Error!"),
+    };
+    let project_home = home_dir.join("projects");
+    println!("System Root Path: {:#?}", home_dir);
+    println!("Project Root Path: {:#?}", project_home);
 
-    let mut s = ProjectScanner::new();
-    println!("Loading....");
+    let mut ps = ProjectScanner::new();
+    ps.show_info_table(home_dir.into(), project_home);
 
-    show_info_table(&mut s, home_dir.into());
-
-    // show_info(&mut s, PathBuf::from_str(home).unwrap());
-    // show_size(&mut s);
+    // scan_pro();
 }

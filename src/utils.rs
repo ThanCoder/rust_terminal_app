@@ -1,23 +1,51 @@
-use std::path::PathBuf;
+use std::path::Path;
+use std::time::Duration;
 
-pub fn folder_size(dir: &PathBuf) -> u64 {
-    let mut total_size: u64 = 0;
-    if dir.is_dir() {
-        if let Ok(entry) = dir.read_dir() {
-            for e in entry.flatten() {
-                let p = e.path();
-                if p.is_file() {
-                    if let Ok(meta) = p.metadata() {
-                        total_size += meta.len();
-                    }
-                } else if p.is_dir() {
-                    total_size += folder_size(&p);
+pub fn auto_time_label(dur: Duration, text: &str) -> String {
+    let ms = dur.as_millis();
+
+    match ms {
+        0..1000 => format!("${text} {} ms", ms),
+
+        1000..60000 => {
+            format!("${text} {:.2} sec", dur.as_secs_f64())
+        }
+
+        60000..3600000 => {
+            format!("${text} {:.2} min", dur.as_secs_f64() / 60.0)
+        }
+
+        _ => {
+            format!("${text} {:.2} hr", dur.as_secs_f64() / 3600.0)
+        }
+    }
+}
+
+pub fn folder_size(dir: &Path) -> u64 {
+    let mut total_size = 0u64;
+    let mut folders = vec![dir.to_path_buf()];
+
+    while let Some(current) = folders.pop() {
+        let Ok(entries) = current.read_dir() else {
+            continue;
+        };
+
+        for entry in entries.flatten() {
+            let Ok(file_type) = entry.file_type() else {
+                continue;
+            };
+
+            if file_type.is_file() {
+                if let Ok(metadata) = entry.metadata() {
+                    total_size += metadata.len();
                 }
+            } else if file_type.is_dir() {
+                folders.push(entry.path());
             }
         }
-        return total_size;
     }
-    0
+
+    total_size
 }
 
 pub fn file_size_label(size: u64) -> String {
