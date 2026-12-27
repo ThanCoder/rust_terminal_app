@@ -1,8 +1,8 @@
-use crate::project_cache_cleaner::project_scanner::ProjectScanner;
-
 use std::fs;
 use std::io::{self, Write};
 use std::path::PathBuf;
+
+use crate::app::project_cache_cleaner::scanner::ProjectScanner;
 
 pub fn show_project_clean_option(s: &ProjectScanner) {
     println!(

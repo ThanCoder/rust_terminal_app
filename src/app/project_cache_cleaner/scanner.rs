@@ -3,20 +3,18 @@ use std::{collections::HashSet, path::PathBuf};
 use rayon::iter::ParallelIterator;
 use terminal_rc::utils::folder_size;
 
-use crate::project_cache_cleaner::{
+use crate::app::project_cache_cleaner::{
     i_scanner::{IProjectCacheScanner, ISystemCacheScanner},
     info_table::show_info_table,
     project_cache_clean_utils::show_project_clean_option,
     project_info::ProjectInfo,
-    project_scanners::{
-        CppCmakeScanner, CppVcpkgScanner, DotnetScanner, FlutterScanner, GoScanner, NodejsScanner,
-        PythonScanner, RustScanner, ZigScanner,
-    },
-    system_scanners::{DartPubCacheScanner, DartServerCacheScanner, GoCacheScanner},
+    project_scanners::*,
+    system_scanners::*,
 };
 
 pub struct ProjectScanner {
     pub projects: Vec<ProjectInfo>,
+    pub system_caches: Vec<ProjectInfo>,
     pub project_scanners: Vec<Box<dyn IProjectCacheScanner>>,
     pub system_scanners: Vec<Box<dyn ISystemCacheScanner>>,
 }
@@ -24,6 +22,7 @@ pub struct ProjectScanner {
 impl ProjectScanner {
     pub fn new() -> ProjectScanner {
         ProjectScanner {
+            system_caches: vec![],
             projects: vec![],
             system_scanners: vec![
                 Box::new(GoCacheScanner),
@@ -44,19 +43,55 @@ impl ProjectScanner {
             ],
         }
     }
+    pub fn show_info_table(&mut self, root_home: PathBuf, project_home: PathBuf) {
+        // show table
+        show_info_table(self, root_home, project_home);
 
-    pub fn scan_system_cache(&mut self, root_home: PathBuf) {
+        if self.projects.is_empty() {
+            return;
+        }
+        // clean
+        show_project_clean_option(self);
+    }
+
+    pub fn scan(&mut self, root_home: PathBuf, project_home: PathBuf) {
+        self.projects.clear();
+        self.scan_system_cache(root_home);
+        self.scan_project_cache(project_home);
+    }
+    // system scanner
+    fn scan_system_cache(&mut self, root_home: PathBuf) {
         if self.system_scanners.is_empty() {
             return;
         }
+        let Ok(entires) = root_home.read_dir() else {
+            return;
+        };
+        for entry in entires.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+
+            for scanner in self.system_scanners.iter() {
+                if !scanner.is_match(name.as_str()) {
+                    continue;
+                }
+                let size = folder_size(&entry.path());
+
+                self.system_caches.push(ProjectInfo {
+                    p_type: scanner.project_type(),
+                    home_dir: entry.path(),
+                    cache_folders: vec![entry.path()],
+                    size: size,
+                });
+            }
+        }
     }
 
-    pub fn scan_project_cache(&mut self, home_dir: PathBuf) {
+    fn scan_project_cache(&mut self, project_home: PathBuf) {
         if self.project_scanners.is_empty() {
             return;
         }
 
-        let mut sub_folders = vec![home_dir];
+        let mut sub_folders = vec![project_home];
 
         while let Some(dir) = sub_folders.pop() {
             let Ok(entries) = dir.read_dir() else {
@@ -145,18 +180,5 @@ impl ProjectScanner {
 
             sub_folders.extend(child_folders);
         }
-    }
-
-    pub fn show_info_table(&mut self, home_dir: PathBuf, project_home: PathBuf) {
-        self.projects.clear();
-
-        // show table
-        show_info_table(self, home_dir, project_home);
-
-        if self.projects.is_empty() {
-            return;
-        }
-        // clean
-        show_project_clean_option(self);
     }
 }

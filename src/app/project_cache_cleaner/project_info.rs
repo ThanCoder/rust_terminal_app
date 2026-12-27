@@ -2,11 +2,10 @@ use std::path::PathBuf;
 
 use terminal_rc::utils::file_size_label;
 
-use crate::project_cache_cleaner::project_type::ProjectType;
 
 #[derive(Debug, Clone)]
 pub struct ProjectInfo {
-    pub p_type: ProjectType,
+    pub p_type: &'static str,
     pub home_dir: PathBuf,
     #[warn(dead_code)]
     pub cache_folders: Vec<PathBuf>,

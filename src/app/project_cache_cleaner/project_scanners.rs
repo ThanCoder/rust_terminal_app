@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use crate::project_cache_cleaner::{i_scanner::IProjectCacheScanner, project_type::ProjectType};
+use crate::app::project_cache_cleaner::i_scanner::IProjectCacheScanner;
 
 pub struct FlutterScanner;
 impl IProjectCacheScanner for FlutterScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Flutter
+    fn project_type(&self) -> &'static str {
+        "Flutter"
     }
 
     fn is_match(&self, filename: &str) -> bool {
@@ -27,10 +27,9 @@ impl IProjectCacheScanner for FlutterScanner {
 pub struct RustScanner;
 
 impl IProjectCacheScanner for RustScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Rust
+    fn project_type(&self) -> &'static str {
+        "Rust"
     }
-
     fn should_queue_sub_folder(&self, _: &str) -> bool {
         return false;
     }
@@ -47,10 +46,9 @@ impl IProjectCacheScanner for RustScanner {
 pub struct NodejsScanner;
 
 impl IProjectCacheScanner for NodejsScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Nodejs
+    fn project_type(&self) -> &'static str {
+        "Nodejs"
     }
-
     fn should_queue_sub_folder(&self, _: &str) -> bool {
         return false;
     }
@@ -67,8 +65,8 @@ impl IProjectCacheScanner for NodejsScanner {
 pub struct GoScanner;
 
 impl IProjectCacheScanner for GoScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Go
+    fn project_type(&self) -> &'static str {
+        "Go"
     }
 
     fn should_queue_sub_folder(&self, _: &str) -> bool {
@@ -86,8 +84,8 @@ impl IProjectCacheScanner for GoScanner {
 
 pub struct PythonScanner;
 impl IProjectCacheScanner for PythonScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Python
+    fn project_type(&self) -> &'static str {
+        "Python"
     }
 
     fn should_queue_sub_folder(&self, _: &str) -> bool {
@@ -111,8 +109,8 @@ impl IProjectCacheScanner for PythonScanner {
 pub struct ZigScanner;
 
 impl IProjectCacheScanner for ZigScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Zig
+    fn project_type(&self) -> &'static str {
+        "Zig"
     }
 
     fn should_queue_sub_folder(&self, _: &str) -> bool {
@@ -131,8 +129,8 @@ impl IProjectCacheScanner for ZigScanner {
 pub struct CppVcpkgScanner;
 
 impl IProjectCacheScanner for CppVcpkgScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::CppVcpkg
+    fn project_type(&self) -> &'static str {
+        "CppVcpkg"
     }
 
     fn should_queue_sub_folder(&self, _: &str) -> bool {
@@ -151,10 +149,9 @@ impl IProjectCacheScanner for CppVcpkgScanner {
 pub struct CppCmakeScanner;
 
 impl IProjectCacheScanner for CppCmakeScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::CppCmake
+    fn project_type(&self) -> &'static str {
+        "CppCmake"
     }
-
     fn should_queue_sub_folder(&self, _: &str) -> bool {
         return false;
     }
@@ -171,10 +168,9 @@ impl IProjectCacheScanner for CppCmakeScanner {
 pub struct DotnetScanner;
 
 impl IProjectCacheScanner for DotnetScanner {
-    fn project_type(&self) -> super::project_type::ProjectType {
-        ProjectType::Dotnet
+    fn project_type(&self) -> &'static str {
+        "Dotnet"
     }
-
     fn should_queue_sub_folder(&self, _: &str) -> bool {
         return false;
     }

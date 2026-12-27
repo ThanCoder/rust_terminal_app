@@ -1,4 +1,4 @@
-use crate::project_cache_cleaner::i_scanner::ISystemCacheScanner;
+use crate::app::project_cache_cleaner::i_scanner::ISystemCacheScanner;
 
 pub struct GoCacheScanner;
 
