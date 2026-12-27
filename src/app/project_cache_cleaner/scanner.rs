@@ -1,6 +1,5 @@
 use std::{collections::HashSet, path::PathBuf};
 
-use rayon::iter::ParallelIterator;
 use terminal_rc::utils::folder_size;
 
 use crate::app::project_cache_cleaner::{
