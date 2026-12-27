@@ -37,5 +37,4 @@ impl IScanner for RustScanner {
     fn is_match(&self, filename: &String) -> bool {
         filename == "Cargo.toml"
     }
-    
 }

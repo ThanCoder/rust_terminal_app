@@ -14,13 +14,14 @@ struct PTable {
     size: String,
 }
 
-fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf) {
+pub fn show_info_table(s: &mut ProjectScanner, home_dir: PathBuf) {
     let start = Instant::now();
-    // s.scan(home_dir);
-    s.scan_with_thread(home_dir);
+    s.scan(home_dir);
+    // s.scan_with_thread(home_dir);
 
     let elapsed = start.elapsed();
     let mut data: Vec<PTable> = vec![];
+    s.projects.sort_by(|a,b| a.size.cmp(&b.size));
 
     let mut i = 1;
     for p in &s.projects {

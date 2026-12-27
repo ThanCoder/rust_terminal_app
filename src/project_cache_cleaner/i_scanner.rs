@@ -10,45 +10,51 @@ pub trait IScanner: Send + Sync {
         return false;
     }
     fn process(&self, current_dir: PathBuf) -> Option<ProjectInfo> {
-        let mut cache_folders: Vec<PathBuf> = vec![];
+        let cache_names = self.cache_folder_names();
 
-        let mut subs: Vec<PathBuf> = vec![];
-        subs.push(current_dir.clone());
-        while !subs.is_empty() {
-            let dir = subs.pop().unwrap();
-            // println!("dir: {:?} , is_dir: {}", dir,dir.is_dir());
+        let mut cache_folders = Vec::new();
+        let mut subs = vec![current_dir.clone()];
 
-            if !dir.is_dir() {
+        while let Some(dir) = subs.pop() {
+            let Ok(entries) = dir.read_dir() else {
                 continue;
-            }
+            };
 
-            for en in dir.read_dir().unwrap() {
-                let e = en.unwrap();
-                let path = e.path().to_path_buf();
+            for entry in entries {
+                let Ok(entry) = entry else {
+                    continue;
+                };
 
-                if path.is_dir() {
-                    let dirname = e.file_name().to_string_lossy().to_string();
-                    // add cache folder
-                    if self.cache_folder_names().contains(&dirname) {
-                        cache_folders.push(path.clone());
-                    }
-                    // add sub folder
-                    if self.should_queue_sub_folder(&dirname) {
-                        subs.push(path);
-                    }
+                let path = entry.path();
+
+                if !path.is_dir() {
+                    continue;
+                }
+
+                let dirname = entry.file_name().to_string_lossy().into_owned();
+
+                // Cache folder found
+                if cache_names.contains(&dirname) {
+                    cache_folders.push(path);
+                    continue;
+                }
+
+                // Queue sub folder
+                if self.should_queue_sub_folder(&dirname) {
+                    subs.push(path);
                 }
             }
         }
-        if !cache_folders.is_empty() {
-            let p = ProjectInfo {
-                home_dir: current_dir,
-                p_type: self.project_type(),
-                cache_folders,
-                size: 0,
-            };
-            return Some(p);
+
+        if cache_folders.is_empty() {
+            return None;
         }
 
-        None
+        Some(ProjectInfo {
+            home_dir: current_dir,
+            p_type: self.project_type(),
+            cache_folders,
+            size: 0,
+        })
     }
 }
