@@ -6,6 +6,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+console = "0.16.8"
 dialoguer = "0.12.1"
 home = "0.5.12"
 rayon = "1.12.0"

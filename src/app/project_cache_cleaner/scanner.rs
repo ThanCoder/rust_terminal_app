@@ -4,15 +4,19 @@ use terminal_rc::utils::folder_size;
 
 use crate::app::project_cache_cleaner::{
     i_scanner::{IProjectCacheScanner, ISystemCacheScanner},
-    info_table::show_info_table,
-    project_cache_clean_utils::show_project_clean_option,
     project_info::ProjectInfo,
     project_scanners::*,
     system_scanners::*,
 };
 
+pub enum CacheScanType {
+    All,
+    Project,
+    System,
+}
+
 pub struct ProjectScanner {
-    pub projects: Vec<ProjectInfo>,
+    pub projects_caches: Vec<ProjectInfo>,
     pub system_caches: Vec<ProjectInfo>,
     pub project_scanners: Vec<Box<dyn IProjectCacheScanner>>,
     pub system_scanners: Vec<Box<dyn ISystemCacheScanner>>,
@@ -22,11 +26,13 @@ impl ProjectScanner {
     pub fn new() -> ProjectScanner {
         ProjectScanner {
             system_caches: vec![],
-            projects: vec![],
+            projects_caches: vec![],
             system_scanners: vec![
                 Box::new(GoCacheScanner),
                 Box::new(DartPubCacheScanner),
                 Box::new(DartServerCacheScanner),
+                Box::new(LinuxCacheScanner),
+                // Box::new(GradleCacheScanner),
             ],
             project_scanners: vec![
                 Box::new(FlutterScanner),
@@ -42,21 +48,28 @@ impl ProjectScanner {
             ],
         }
     }
-    pub fn show_info_table(&mut self, root_home: PathBuf, project_home: PathBuf) {
-        // show table
-        show_info_table(self, root_home, project_home);
 
-        if self.projects.is_empty() {
-            return;
+    pub fn scan(
+        &mut self,
+        root_home: PathBuf,
+        project_home: PathBuf,
+        cache_scan_type: CacheScanType,
+    ) {
+        self.projects_caches.clear();
+        self.system_caches.clear();
+
+        match cache_scan_type {
+            CacheScanType::All => {
+                self.scan_system_cache(root_home);
+                self.scan_project_cache(project_home);
+            }
+            CacheScanType::Project => {
+                self.scan_project_cache(project_home);
+            }
+            CacheScanType::System => {
+                self.scan_system_cache(root_home);
+            }
         }
-        // clean
-        show_project_clean_option(self);
-    }
-
-    pub fn scan(&mut self, root_home: PathBuf, project_home: PathBuf) {
-        self.projects.clear();
-        self.scan_system_cache(root_home);
-        self.scan_project_cache(project_home);
     }
     // system scanner
     fn scan_system_cache(&mut self, root_home: PathBuf) {
@@ -168,7 +181,7 @@ impl ProjectScanner {
                 // let size: u64 = caches.par_iter().map(|p| folder_size(p)).sum();
 
                 if size > 5 * 1024 * 1024 {
-                    self.projects.push(ProjectInfo {
+                    self.projects_caches.push(ProjectInfo {
                         p_type: scanner.project_type(),
                         home_dir: dir.clone(),
                         cache_folders: caches.into_iter().collect(),

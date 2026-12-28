@@ -1,12 +1,16 @@
-use dialoguer::Select;
-
 use crate::chooser::project_cleaner_menu::project_cleaner_menu;
 
+use console::style;
+use dialoguer::Select;
+
 pub fn show_main_menu() {
-    let items = vec!["Clean cache", "Exit"];
+    let items = vec![
+        style("🧹 Clean Project Cache").green().bold().to_string(),
+        style("🚪 Exit").red().bold().to_string(),
+    ];
 
     let selection = Select::new()
-        .with_prompt("Choose an action")
+        .with_prompt(style("Choose an Action?").cyan().bold().to_string())
         .items(&items)
         .default(0)
         .interact()
@@ -14,7 +18,7 @@ pub fn show_main_menu() {
 
     match selection {
         0 => project_cleaner_menu(),
-        _ => println!("Selected: {}", items[selection]),
+        1 => println!("{}", style("Goodbye!").yellow().bold()),
+        _ => unreachable!(),
     }
-    // Ok(())
 }

@@ -12,4 +12,7 @@ pub trait IProjectCacheScanner {
 pub trait ISystemCacheScanner {
     fn project_type(&self) -> &'static str;
     fn is_match(&self, dirname: &str) -> bool;
+    // fn cache_folder_names(&self) -> HashSet<String> {
+    //     HashSet::new()
+    // }
 }

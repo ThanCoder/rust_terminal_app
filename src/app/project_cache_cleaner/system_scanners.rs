@@ -35,3 +35,30 @@ impl ISystemCacheScanner for DartServerCacheScanner {
         "Dart Server Cache"
     }
 }
+
+// pub struct GradleCacheScanner;
+
+// impl ISystemCacheScanner for GradleCacheScanner {
+//     fn is_match(&self, dirname: &str) -> bool {
+//         dirname == ".gradle"
+//     }
+//     fn cache_folder_names(&self) -> std::collections::HashSet<String> {
+//         HashSet::from(["caches".to_string()])
+//     }
+
+//     fn project_type(&self) -> &'static str {
+//         "Gradle Cache"
+//     }
+// }
+
+pub struct LinuxCacheScanner;
+
+impl ISystemCacheScanner for LinuxCacheScanner {
+    fn is_match(&self, dirname: &str) -> bool {
+        dirname == ".cache"
+    }
+
+    fn project_type(&self) -> &'static str {
+        "Linux Cache"
+    }
+}
