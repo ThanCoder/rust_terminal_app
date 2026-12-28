@@ -5,7 +5,7 @@ use tabled::{
     settings::{Color, Modify, object::Columns},
 };
 
-use terminal_rc::utils::file_size_label;
+use terminal_app_rs::utils::file_size_label;
 
 use crate::app::project_cache_cleaner::{
     project_cache_clean_utils::show_project_clean_option,

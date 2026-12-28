@@ -1,6 +1,6 @@
 use std::{collections::HashSet, path::PathBuf};
 
-use terminal_rc::utils::folder_size;
+use terminal_app_rs::utils::folder_size;
 
 use crate::app::project_cache_cleaner::{
     i_scanner::{IProjectCacheScanner, ISystemCacheScanner},

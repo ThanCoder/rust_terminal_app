@@ -1,7 +1,7 @@
 # repo: https://github.com/ThanCoder/rust_terminal_app.git
 
 [package]
-name = "terminal_rc"
+name = "terminal_app_rs"
 version = "0.1.0"
 edition = "2024"
 

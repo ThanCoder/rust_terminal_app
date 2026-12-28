@@ -9,7 +9,7 @@ use crate::{
 };
 use console::style;
 
-pub fn project_cleaner_menu() {
+pub fn show_project_cleaner_main_menu() {
     let items = vec![
         style("System Cache").cyan().bold().to_string(),
         style("Project Cache").green().bold().to_string(),

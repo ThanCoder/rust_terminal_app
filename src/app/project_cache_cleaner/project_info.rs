@@ -1,7 +1,6 @@
 use std::path::PathBuf;
 
-use terminal_rc::utils::file_size_label;
-
+use terminal_app_rs::utils::file_size_label;
 
 #[derive(Debug, Clone)]
 pub struct ProjectInfo {
