@@ -1,5 +1,48 @@
+use rayon::prelude::*;
 use std::path::Path;
 use std::time::Duration;
+
+pub fn folder_size(dir: &Path, use_thread: bool) -> u64 {
+    let Ok(entries) = dir.read_dir() else {
+        return 0;
+    };
+    if !use_thread {
+        return entries
+            .flatten()
+            .map(|entry| {
+                let Ok(file_type) = entry.file_type() else {
+                    return 0;
+                };
+
+                if file_type.is_file() {
+                    entry.metadata().map_or(0, |m| m.len())
+                } else if file_type.is_dir() {
+                    folder_size(&entry.path(), use_thread)
+                } else {
+                    0
+                }
+            })
+            .sum();
+    }
+
+    entries
+        .flatten()
+        .par_bridge()
+        .map(|entry| {
+            let Ok(file_type) = entry.file_type() else {
+                return 0;
+            };
+
+            if file_type.is_file() {
+                entry.metadata().map_or(0, |m| m.len())
+            } else if file_type.is_dir() {
+                folder_size(&entry.path(), use_thread)
+            } else {
+                0
+            }
+        })
+        .sum()
+}
 
 pub fn auto_time_label(dur: Duration, text: &str) -> String {
     let ms = dur.as_millis();
@@ -19,33 +62,6 @@ pub fn auto_time_label(dur: Duration, text: &str) -> String {
             format!("${text} {:.2} hr", dur.as_secs_f64() / 3600.0)
         }
     }
-}
-
-pub fn folder_size(dir: &Path) -> u64 {
-    let mut total_size = 0u64;
-    let mut folders = vec![dir.to_path_buf()];
-
-    while let Some(current) = folders.pop() {
-        let Ok(entries) = current.read_dir() else {
-            continue;
-        };
-
-        for entry in entries.flatten() {
-            let Ok(file_type) = entry.file_type() else {
-                continue;
-            };
-
-            if file_type.is_file() {
-                if let Ok(metadata) = entry.metadata() {
-                    total_size += metadata.len();
-                }
-            } else if file_type.is_dir() {
-                folders.push(entry.path());
-            }
-        }
-    }
-
-    total_size
 }
 
 pub fn file_size_label(size: u64) -> String {

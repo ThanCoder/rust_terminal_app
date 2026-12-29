@@ -8,7 +8,7 @@ use crate::app::project_cache_cleaner::{
     project_scanners::*,
     system_scanners::*,
 };
-
+#[derive(Debug)]
 pub enum CacheScanType {
     All,
     Project,
@@ -20,11 +20,13 @@ pub struct ProjectScanner {
     pub system_caches: Vec<ProjectInfo>,
     pub project_scanners: Vec<Box<dyn IProjectCacheScanner>>,
     pub system_scanners: Vec<Box<dyn ISystemCacheScanner>>,
+    use_thread: bool,
 }
 
 impl ProjectScanner {
     pub fn new() -> ProjectScanner {
         ProjectScanner {
+            use_thread: false,
             system_caches: vec![],
             projects_caches: vec![],
             system_scanners: vec![
@@ -47,6 +49,10 @@ impl ProjectScanner {
                 Box::new(DotnetScanner),
             ],
         }
+    }
+    pub fn set_use_thread(&mut self, use_thread: bool) -> &mut Self {
+        self.use_thread = use_thread;
+        self
     }
 
     pub fn scan(
@@ -86,7 +92,7 @@ impl ProjectScanner {
                 if !scanner.is_match(name.as_str()) {
                     continue;
                 }
-                let size = folder_size(&entry.path());
+                let size = folder_size(&entry.path(), self.use_thread);
 
                 self.system_caches.push(ProjectInfo {
                     p_type: scanner.project_type(),
@@ -177,7 +183,7 @@ impl ProjectScanner {
             }
 
             if let Some(scanner) = match_scanner {
-                let size: u64 = caches.iter().map(|p| folder_size(p)).sum();
+                let size: u64 = caches.iter().map(|p| folder_size(p, self.use_thread)).sum();
                 // let size: u64 = caches.par_iter().map(|p| folder_size(p)).sum();
 
                 if size > 5 * 1024 * 1024 {
