@@ -10,15 +10,14 @@ use crate::app::adb::AdbContext;
 // Push File: PC -> Android
 // --------------------------------------------------
 
-pub fn push_file(context: &AdbContext, android_path: &str) {
+pub fn push_file(context: &AdbContext, parent_path: &str) {
     println!("\n{}", style("PUSH FILE (PC -> ANDROID)").cyan().bold());
 
-    let parent = Path::new(android_path)
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("/storage/emulated/0"));
-
-    let parent = parent.to_string_lossy().into_owned();
+    let destination = if parent_path == "/" || parent_path == "." {
+        parent_path.replace("/", "/sdcard").to_string()
+    } else {
+        parent_path.replace("/storage/emulated/0", "/sdcard")
+    };
 
     let local_path = input("Local File / Directory Path", "");
 
@@ -38,12 +37,12 @@ pub fn push_file(context: &AdbContext, android_path: &str) {
         return;
     }
 
-    if !confirm_transfer("Push", &local_path, &parent) {
+    if !confirm_transfer("Push", &local_path, &destination) {
         return;
     }
 
     let output = Command::new("adb")
-        .args(["-s", &context.serial, "push", &local_path, &parent])
+        .args(["-s", &context.serial, "push", &local_path, &destination])
         .output();
 
     handle_transfer(output, "Push completed successfully!");

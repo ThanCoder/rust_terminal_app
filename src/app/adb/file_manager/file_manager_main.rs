@@ -92,10 +92,10 @@ pub fn show_file_manager(context: &AdbContext) {
 
             // Transfer
             Ok(Some(10)) => {
-                push_file(context, "/storage/emulated/0/");
+                push_file(context, "/sdcard");
             }
             Ok(Some(11)) => {
-                pull_file(context, "/storage/emulated/0/");
+                pull_file(context, "/sdcard");
             }
 
             // Information

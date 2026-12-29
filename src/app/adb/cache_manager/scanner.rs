@@ -14,6 +14,7 @@ enum AppType {
 #[derive(Debug, Clone)]
 pub struct CacheInfo {
     pub package: String,
+    #[allow(dead_code)]
     pub path: String,
     pub size: u64,
 }

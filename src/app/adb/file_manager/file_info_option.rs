@@ -1,6 +1,9 @@
 use console::style;
 use dialoguer::{Confirm, Input, Select, theme::ColorfulTheme};
-use std::{path::PathBuf, process::Command};
+use std::{
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 use crate::app::adb::{
     AdbContext,
@@ -94,7 +97,12 @@ pub fn show_info_option(context: &AdbContext, entry: &FileEntry) {
             }
 
             Ok(Some(1)) => {
-                push_file(context, &entry.path);
+                let parent = PathBuf::from(entry.path.to_string())
+                    .parent()
+                    .unwrap_or(Path::new("/sdcard"))
+                    .to_string_lossy()
+                    .to_string();
+                push_file(context, &parent);
             }
 
             Ok(Some(2)) => {

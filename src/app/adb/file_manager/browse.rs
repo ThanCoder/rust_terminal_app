@@ -243,7 +243,11 @@ fn get_directory_entries(context: &AdbContext, path: &str) -> Result<Vec<FileEnt
         }
 
         let full_path = join_path(path, clean_name);
-        let size = get_entry_size(context, &full_path);
+        let size = if is_dir {
+            "".to_string()
+        } else {
+            get_entry_size(context, &full_path)
+        };
 
         entries.push(FileEntry {
             name: clean_name.to_string(),

@@ -4,7 +4,8 @@ use dialoguer::{Select, theme::ColorfulTheme};
 use crate::app::adb::{
     app_manager::show_app_manager, cache_manager::cache_manager_main::show_cache_manager,
     device_info::show_device_info, device_manager::show_device_manager, devices::get_devices,
-    file_manager::file_manager_main::show_file_manager,
+    file_manager::file_manager_main::show_file_manager, shell::show_adb_shell_menu,
+    wireless_connect::show_wireless_connect_menu,
 };
 
 pub struct AdbContext {
@@ -53,8 +54,9 @@ pub fn show_adb_main_menu() {
         "App Manager",
         "Cache Manager",
         "ADB Shell",
+        "ADB Wireless Connect",
         "Device Information",
-        "Settings",
+        // "Settings",
         "Exit",
     ];
 
@@ -89,15 +91,20 @@ pub fn show_adb_main_menu() {
                 show_cache_manager(&context);
             }
             Ok(Some(4)) => {
-                println!("Opening ADB Shell...");
+                // println!("Opening ADB Shell...");
+                show_adb_shell_menu(&context);
             }
             Ok(Some(5)) => {
+                // println!("Opening ADB Wireless...");
+                show_wireless_connect_menu();
+            }
+            Ok(Some(6)) => {
                 // println!("Opening Device Information...");
                 show_device_info(&context);
             }
-            Ok(Some(6)) => {
-                println!("Opening Settings...");
-            }
+            // Ok(Some(7)) => {
+            //     println!("Opening Settings...");
+            // }
             Ok(Some(7)) | Ok(None) => {
                 println!("{}", style("Goodbye!").yellow());
                 break;
