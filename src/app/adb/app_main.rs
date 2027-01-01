@@ -1,11 +1,14 @@
 use console::style;
 use dialoguer::{Select, theme::ColorfulTheme};
 
-use crate::app::adb::{
-    app_manager::show_app_manager, cache_manager::cache_manager_main::show_cache_manager,
-    device_info::show_device_info, device_manager::show_device_manager, devices::get_devices,
-    file_manager::file_manager_main::show_file_manager, shell::show_adb_shell_menu,
-    wireless_connect::show_wireless_connect_menu,
+use crate::{
+    app::adb::{
+        app_manager::show_app_manager, cache_manager::cache_manager_main::show_cache_manager,
+        device_info::show_device_info, device_manager::show_device_manager, devices::get_devices,
+        file_manager::file_manager_main::show_file_manager, shell::show_adb_shell_menu,
+        wireless_connect::show_wireless_connect_menu,
+    },
+    chooser::main_menu::show_main_menu,
 };
 
 pub struct AdbContext {
@@ -17,6 +20,7 @@ pub fn show_adb_main_menu() {
 
     if devices.is_empty() {
         println!("{}", style("No connected devices!").red());
+        show_main_menu();
         return;
     }
 
@@ -35,6 +39,7 @@ pub fn show_adb_main_menu() {
             Ok(None) => return,
             Err(e) => {
                 eprintln!("Selection error: {e}");
+                show_main_menu();
                 return;
             }
         };
@@ -116,4 +121,6 @@ pub fn show_adb_main_menu() {
             _ => unreachable!(),
         }
     }
+
+    show_main_menu();
 }
